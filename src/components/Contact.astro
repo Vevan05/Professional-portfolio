@@ -32,14 +32,14 @@ const year = new Date().getFullYear();
   </div>
 
   <div class="resume-cta" data-reveal style="--reveal-delay: 180ms;">
-    <a class="btn-resume-cta mono" href={profile.resume} download="Vevan_O_Narain_Resume.pdf" target="_blank" rel="noopener noreferrer">
+    <a class="btn-resume-cta mono" href={profile.resume} download={profile.resumeFilename} target="_blank" rel="noopener noreferrer">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M12 3v13m0 0l-5-5m5 5l5-5M3 17v3a1 1 0 001 1h16a1 1 0 001-1v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
       Download Resume — PDF
       <span class="cta-arrow">↗</span>
     </a>
-    <span class="cta-hint mono">Vevan_O_Narain_Resume.pdf · updated 2026</span>
+    <span class="cta-hint mono">{profile.resumeFilename} · updated 2026</span>
   </div>
 
   <footer class="site-footer mono" data-reveal style="--reveal-delay: 200ms;">
@@ -229,6 +229,11 @@ const year = new Date().getFullYear();
     const link = (href, text) =>
       `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a>`;
 
+    const resumeLink = document.createElement("a");
+    resumeLink.href = profile.resume;
+    resumeLink.download = profile.resumeFilename;
+    resumeLink.textContent = profile.resumeFilename;
+
     const append = (html) => {
       const wrapper = document.createElement("div");
       wrapper.innerHTML = html;
@@ -306,16 +311,15 @@ const year = new Date().getFullYear();
         printOut(`
           <div>email: ${link("mailto:" + profile.email, profile.email)}</div>
           <div>phone: ${escapeHtml(profile.phone)}</div>
-          <div style="margin-top:6px">portfolio: ${link(profile.links.portfolio, profile.links.portfolio)}</div>
-          <div>github: ${link(profile.links.github, profile.links.github)}</div>
+          <div style="margin-top:6px">github: ${link(profile.links.github, profile.links.github)}</div>
           <div>linkedin: ${link(profile.links.linkedin, profile.links.linkedin)}</div>
           <div>leetcode: ${link(profile.links.leetcode, profile.links.leetcode)}</div>
-          <div style="margin-top:8px">resume: ${link(profile.resume, "Vevan_O_Narain_Resume.pdf")} <span class="muted">— download ↓</span></div>
+          <div style="margin-top:8px">resume: ${resumeLink.outerHTML} <span class="muted">— download ↓</span></div>
         `);
       },
       resume: () => {
-        printOut(`<div>resume: ${link(profile.resume, "Vevan_O_Narain_Resume.pdf")} — <span class="gold">click to download ↓</span></div>`);
-        window.open(profile.resume, "_blank");
+        printOut(`<div>resume: ${resumeLink.outerHTML} — <span class="gold">click to download ↓</span></div>`);
+        resumeLink.click();
       },
       whoami: () => printOut(escapeHtml(profile.name)),
       clear: () => {

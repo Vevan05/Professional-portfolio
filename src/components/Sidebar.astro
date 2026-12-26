@@ -60,11 +60,6 @@ const items = [
     <p class="tree-label mono">~/links</p>
     <ul class="link-list">
       <li>
-        <a class="link-item mono" href={profile.links.portfolio} target="_blank" rel="noopener noreferrer">
-          portfolio<span class="arrow">↗</span>
-        </a>
-      </li>
-      <li>
         <a class="link-item mono" href={profile.links.github} target="_blank" rel="noopener noreferrer">
           github<span class="arrow">↗</span>
         </a>
@@ -85,7 +80,7 @@ const items = [
         </a>
       </li>
       <li>
-        <a class="link-item mono resume-link" href={profile.resume} download="Vevan_O_Narain_Resume.pdf" target="_blank" rel="noopener noreferrer">
+        <a class="link-item mono resume-link" href={profile.resume} download={profile.resumeFilename} target="_blank" rel="noopener noreferrer">
           resume<span class="arrow">↓</span>
         </a>
       </li>

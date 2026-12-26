@@ -59,7 +59,7 @@ import { projects } from "../data/resume";
     align-items: stretch;
   }
 
-  .module--featured {
+  .module--featured:last-child:nth-child(odd) {
     grid-column: 1 / -1;
     justify-self: center;
     width: min(100%, 680px);
@@ -541,6 +541,31 @@ import { projects } from "../data/resume";
     return out;
   }
 
+  function genSquat(): Vox[] {
+    const out: Vox[] = [];
+    // Side view with the tracked joints in gold.
+    const pose = [
+      "....GG.......",
+      "....GG.......",
+      "...GTTTTTTTG.",
+      "..TT.........",
+      ".TT..........",
+      "GT...........",
+      ".TTTTTG......",
+      ".....TT......",
+      ".....T.......",
+      "....TT.......",
+      "....GTTT.....",
+    ];
+    pose.forEach((row, y) => {
+      [...row].forEach((cell, x) => {
+        if (cell === "G") pair(out, x - 5, 5 - y, GOLD_A, GOLD_B, 1);
+        if (cell === "T") pair(out, x - 5, 5 - y, TEAL_A, TEAL_B, 0.8);
+      });
+    });
+    return out;
+  }
+
   function genHarvest(): Vox[] {
     const out: Vox[] = [];
     for (let x = -5; x <= 5; x++) {
@@ -593,6 +618,7 @@ import { projects } from "../data/resume";
   }
 
   const generators: Record<string, () => Vox[]> = {
+    rehabmirror: genSquat,
     vync: genContainers,
     "10kwery": genBot,
     "leaf-disease": genLeaf,
@@ -629,7 +655,7 @@ import { projects } from "../data/resume";
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-      const dist = maxR * 2.45;
+      const dist = maxR * (el.dataset.glyph === "rehabmirror" ? 4.2 : 2.45);
 
       scene.add(new THREE.AmbientLight(0xc2cad6, 0.9));
       const keyLight = new THREE.DirectionalLight(0xffd9a3, 2.4);

@@ -1,26 +1,3 @@
-export const profile = {
-  name: "Vevan O Narain",
-  initials: "VN",
-  role: "CSE (AI/ML) — VIT Vellore",
-  tagline: "I build systems that hold together under concurrency, ambiguity, and scale.",
-  summary:
-    "Third-year B.Tech CSE (AI/ML) student at VIT Vellore (9.44 GPA) with strong problem-solving skills and a solid foundation in data structures, algorithms, and computer science fundamentals. Experienced in building production-grade software systems, from CRDT-based collaborative editors to hybrid retrieval and machine learning applications.",
-  email: "vevanonarain@gmail.com",
-  phone: "+91-9811311028",
-  links: {
-    portfolio: "https://vevan-portfolio.vercel.app",
-    github: "https://github.com/Vevan05",
-    linkedin: "https://www.linkedin.com/in/vevan-o-narain/",
-    leetcode: "https://leetcode.com/u/Vevan05/",
-  },
-  resume: "/Vevan_O_Narain_Resume.pdf",
-  stats: [
-    { value: "9.44", label: "CGPA" },
-    { value: "250+", label: "LeetCode solved" },
-    { value: "4", label: "systems shipped" },
-  ],
-};
-
 export type Project = {
   id: string;
   name: string;
@@ -47,6 +24,20 @@ export const projects: Project[] = [
     ],
     href: "https://github.com/Vevan05/Cairn",
     demo: "https://cairn-ivory.vercel.app/",
+    status: "deployed",
+  },
+  {
+    id: "rehabmirror",
+    name: "RehabMirror",
+    tagline: "Real-time squat tracking with a webcam",
+    stack: ["Next.js", "React", "TypeScript", "MediaPipe", "Web Workers", "Supabase", "PostgreSQL"],
+    bullets: [
+      "Counted squats in real time by tracking knee angle and hip movement with MediaPipe in a Web Worker.",
+      "Kept video and pose data in the browser while flagging reps that differed from the set’s usual depth or pace.",
+      "Built private workout histories and let participants share individual assigned sets with a reviewer.",
+    ],
+    href: "https://github.com/Vevan05/RehabMirror",
+    demo: "https://rehab-mirror.vercel.app/",
     status: "deployed",
   },
   {
@@ -131,6 +122,35 @@ export const projects: Project[] = [
   },
 ];
 
+const resumeFilename = "Vevan_O_Narain_Resume.pdf";
+const cgpa = "9.45";
+
+export const profile = {
+  name: "Vevan O Narain",
+  initials: "VN",
+  role: "CSE (AI/ML) — VIT Vellore",
+  tagline: "I build systems that hold together under concurrency, ambiguity, and scale.",
+  summary:
+    `Third-year B.Tech CSE (AI/ML) student at VIT Vellore (${cgpa} CGPA) with strong problem-solving skills and a solid foundation in data structures, algorithms, and computer science fundamentals. Experienced in building production-grade software systems, from CRDT-based collaborative editors to hybrid retrieval and machine learning applications.`,
+  email: "vevanonarain@gmail.com",
+  phone: "+91-9811311028",
+  links: {
+    github: "https://github.com/Vevan05",
+    linkedin: "https://www.linkedin.com/in/vevan-o-narain/",
+    leetcode: "https://leetcode.com/u/Vevan05/",
+  },
+  resumeFilename,
+  resume: `/${resumeFilename}`,
+  stats: [
+    { value: cgpa, label: "CGPA" },
+    { value: "250+", label: "LeetCode solved" },
+    {
+      value: String(projects.filter((p) => p.status === "shipped" || p.status === "deployed").length),
+      label: "systems shipped",
+    },
+  ],
+};
+
 export const skillStrata = [
   {
     layer: "Languages",
@@ -164,7 +184,7 @@ export const education = [
     period: "2024 — 2028",
     title: "B.Tech, Computer Science & Engineering (AI & ML)",
     place: "Vellore Institute of Technology, Vellore",
-    detail: "Cumulative GPA: 9.44 · Expected graduation: May 2028",
+    detail: `Cumulative GPA: ${cgpa} · Expected graduation: May 2028`,
   },
   {
     period: "2024",
