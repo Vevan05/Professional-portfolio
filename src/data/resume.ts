@@ -154,7 +154,7 @@ export const profile = {
   role: "CSE (AI/ML) — VIT Vellore",
   tagline: "I build systems that hold together in real\u00a0time and at scale.",
   summary:
-    "I’m Vevan O Narain, a third-year computer science student at VIT Vellore. I built RehabMirror to count squats and compare reps without uploading video. I also work on hybrid search and collaborative code editing.",
+    "I’m Vevan O Narain, a third-year computer science student at VIT Vellore. I build backend services and real-time web apps in Python and TypeScript, use C++ for systems programming, and apply machine learning to search and computer vision.",
   email: "vevanonarain@gmail.com",
   phone: "+91-9811311028",
   links: {
