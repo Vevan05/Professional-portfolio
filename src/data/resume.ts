@@ -1,3 +1,14 @@
+export const openSource = {
+  name: "ClickHouse",
+  pr: 127655,
+  href: "https://github.com/ClickHouse/ClickHouse/pull/127655",
+  status: "merged",
+  title: "Fixing UTM and MGRS conversions near the equator",
+  summary: "A rounding error could move a point just south of the equator to nearly 90° north when converting to UTM and back.",
+  detail: "I corrected the latitude band calculation and MGRS grid encoding, then added regression tests for coordinates on both sides of the equator.",
+  stack: ["C++", "SQL", "Geospatial", "Regression testing"],
+};
+
 export type Project = {
   id: string;
   name: string;
@@ -6,28 +17,15 @@ export type Project = {
   bullets: string[];
   href: string;
   demo?: string;
-  status: string;
-  featured?: boolean;
+  status: "deployed" | "shipped" | "tutorial";
+  result?: string;
+  archived?: boolean;
 };
 
 export const projects: Project[] = [
   {
-    id: "hybrid-search-engine",
-    name: "Hybrid Search Engine with A/B Testing",
-    tagline: "HNSW, BM25, RRF, and int8 quantization",
-    stack: ["Python", "NumPy", "FastAPI", "React", "TypeScript", "ONNX"],
-    bullets: [
-      "Built hybrid search from scratch (HNSW, BM25, RRF, int8 quantization) without a vector DB: 1.00 Recall@10 on 16,770 chunks.",
-      "Fixed two silent bugs: int8 used 3 of 256 levels (cosine 0.71 → 0.9999) and an HNSW link cap reached 41 of 5,000 nodes.",
-      "A/B testing with SHA-256 bucketing, z-tests, Welch's t-tests, and SRM detection; 4.3% A/A false-positive rate.",
-      "FastAPI backend with SSE streaming, offline evaluation (recall, MRR, nDCG), React dashboard, and 36 pytest tests.",
-    ],
-    href: "https://github.com/Vevan05/Cairn",
-    demo: "https://cairn-ivory.vercel.app/",
-    status: "deployed",
-  },
-  {
     id: "rehabmirror",
+    result: "100% on-device tracking · 147 tests",
     name: "RehabMirror",
     tagline: "Real-time squat tracking with a webcam",
     stack: ["Next.js", "React", "TypeScript", "MediaPipe", "Web Workers", "Supabase", "PostgreSQL"],
@@ -42,12 +40,13 @@ export const projects: Project[] = [
   },
   {
     id: "vync",
+    result: "10,000 edits · Zero divergence",
     name: "Vync",
     tagline: "Real-time collaborative code editor",
     stack: ["React", "Node.js", "Socket.IO", "Yjs", "PostgreSQL", "Redis", "Docker"],
     bullets: [
       "Google Docs–style collaborative code editor using CRDTs (Yjs) for low-latency, conflict-free concurrent editing.",
-      "Verified convergence with a fuzz harness: 10,000 concurrent edits across 20 clients, with zero divergence.",
+      "Verified that all 20 clients reached the same document state in a concurrent editing stress test.",
       "Sandboxed 5 languages in Docker (128 MB memory, 0.5 CPU, network disabled), with containment tested against fork and memory bombs.",
       "Measured p50 execution latency of 0.5–0.9 s (interpreted) and 1.4–4.9 s (compiled).",
     ],
@@ -56,19 +55,37 @@ export const projects: Project[] = [
   },
   {
     id: "10kwery",
+    result: "93% Hit@5 · 100% valid citations",
     name: "10Kwery",
     tagline: "SEC filing RAG system",
-    stack: ["Python", "ChromaDB", "Sentence Transformers", "BM25", "Groq", "BS4"],
+    stack: ["Python", "ChromaDB", "Sentence Transformers", "BM25", "Groq", "FastAPI", "Gradio", "tiktoken", "Beautiful Soup"],
     bullets: [
       "End-to-end RAG system over SEC 10-K/10-Q filings with citation-grounded answers and refusal for out-of-corpus queries.",
       "Four-channel hybrid retrieval (dense, BM25, table-specific) fused with RRF and cross-encoder reranking.",
-      "Table- and section-aware chunking: 0.933 MRR, 93% Hit@5, and 100% citation validity on a 60-question eval set.",
+      "Split filings by section and table, reaching 0.933 MRR on a 60-question evaluation set.",
     ],
     href: "https://github.com/vevan05/10Kwery",
     status: "shipped",
   },
   {
+    id: "hybrid-search-engine",
+    result: "1.00 Recall@10 on 16,770 chunks",
+    name: "Cairn",
+    tagline: "Hybrid search engine with A/B testing",
+    stack: ["Python", "NumPy", "FastAPI", "React", "TypeScript", "ONNX"],
+    bullets: [
+      "Built HNSW, BM25, rank fusion and int8 quantization from scratch without a vector database.",
+      "Fixed an int8 quantization bug that used only 3 of 256 levels, improving cosine similarity from 0.71 to 0.9999.",
+      "Measured a 4.3% false-positive rate in A/A tests of the experimentation platform.",
+      "Streamed results from FastAPI to a React dashboard and added 36 pytest tests.",
+    ],
+    href: "https://github.com/Vevan05/Cairn",
+    demo: "https://cairn-ivory.vercel.app/",
+    status: "deployed",
+  },
+  {
     id: "harvest-hub",
+    archived: true,
     name: "Harvest Hub — Smart Crop Yield Prediction Platform",
     tagline: "Full-stack crop yield prediction platform",
     stack: ["Python", "Flask", "Scikit-learn", "React", "Vite", "JavaScript", "WeatherAPI", "Google Gemini API"],
@@ -83,11 +100,13 @@ export const projects: Project[] = [
   },
   {
     id: "leaf-disease",
+    result: "98.75% accuracy across 38 classes",
+    archived: true,
     name: "Plant Leaf Disease Detection",
     tagline: "Transfer-learning classifier, 38 disease classes",
     stack: ["Python", "TensorFlow", "Keras", "ResNet50", "Streamlit", "Scikit-learn"],
     bullets: [
-      "Fine-tuned ResNet50 via transfer learning on 50,000+ plant leaf images, reaching 98.75% accuracy across 38 disease classes.",
+      "Fine-tuned ResNet50 on 50,000+ plant leaf images to classify plant diseases.",
       "Deployed a Streamlit app for real-time image upload with disease predictions and confidence scores.",
     ],
     href: "https://github.com/Vevan05/Plant-Leaf-Disease-Detection",
@@ -95,11 +114,13 @@ export const projects: Project[] = [
   },
   {
     id: "emotion-detector",
+    result: "30,000+ training images",
+    archived: true,
     name: "Real-Time Emotion Detector",
     tagline: "Live facial emotion recognition",
     stack: ["Python", "TensorFlow/Keras", "OpenCV", "CNN", "NumPy"],
     bullets: [
-      "Real-time facial emotion recognition with OpenCV and a CNN trained on FER-2013 (30,000+ images).",
+      "Real-time facial emotion recognition with OpenCV and a CNN trained on FER-2013.",
       "Classifies seven emotions from live webcam input, with preprocessing and augmentation for varied lighting and pose.",
     ],
     href: "https://github.com/Vevan05/Real-Time-Emotion-Detector",
@@ -107,31 +128,33 @@ export const projects: Project[] = [
   },
   {
     id: "machine-learning-repo",
+    result: "40+ ML topics",
+    archived: true,
     name: "Machine Learning Repository",
     tagline: "Hands-on ML learning repository from Udemy course",
     stack: ["Python", "NumPy", "Pandas", "Scikit-learn", "TensorFlow", "NLTK", "Matplotlib"],
     bullets: [
-      "Hands-on repo covering 40+ ML topics from the Udemy 'Machine Learning A-Z' course, from regression to deep learning.",
+      "Implemented algorithms from regression to deep learning for the Udemy 'Machine Learning A-Z' course.",
       "Per-topic Python scripts and Jupyter notebooks with datasets, spanning clustering, association rules, RL, NLP, and RNNs.",
       "Includes dimensionality reduction (PCA, LDA, Kernel PCA) and gradient boosting (XGBoost, CatBoost, LightGBM).",
       "Each topic folder contains .ipynb notebooks and a data.csv for hands-on practice.",
     ],
     href: "https://github.com/Vevan05/Machine-Learning",
     status: "tutorial",
-    featured: true,
   },
 ];
 
 const resumeFilename = "Vevan_O_Narain_Resume.pdf";
 const cgpa = "9.45";
+export const leetcodeSolved = "250+";
 
 export const profile = {
   name: "Vevan O Narain",
   initials: "VN",
   role: "CSE (AI/ML) — VIT Vellore",
-  tagline: "I build systems that hold together under concurrency, ambiguity, and scale.",
+  tagline: "I build systems that hold together in real\u00a0time and at scale.",
   summary:
-    `Third-year B.Tech CSE (AI/ML) student at VIT Vellore (${cgpa} CGPA) with strong problem-solving skills and a solid foundation in data structures, algorithms, and computer science fundamentals. Experienced in building production-grade software systems, from CRDT-based collaborative editors to hybrid retrieval and machine learning applications.`,
+    "I’m Vevan O Narain, a third-year computer science student at VIT Vellore. I built RehabMirror to count squats and compare reps without uploading video. I also work on hybrid search and collaborative code editing.",
   email: "vevanonarain@gmail.com",
   phone: "+91-9811311028",
   links: {
@@ -143,39 +166,47 @@ export const profile = {
   resume: `/${resumeFilename}`,
   stats: [
     { value: cgpa, label: "CGPA" },
-    { value: "250+", label: "LeetCode solved" },
+    { value: leetcodeSolved, label: "LeetCode solved" },
     {
       value: String(projects.filter((p) => p.status === "shipped" || p.status === "deployed").length),
       label: "systems shipped",
     },
+    { value: String(projects.filter((p) => p.demo).length), label: "live demos" },
   ],
 };
 
 export const skillStrata = [
   {
     layer: "Languages",
-    depth: "01",
-    items: ["Python", "JavaScript", "Java", "C++", "SQL"],
+    items: ["Python", "TypeScript", "JavaScript", "C++", "SQL", "Java"],
   },
   {
     layer: "Foundations",
-    depth: "02",
-    items: ["Data Structures & Algorithms", "Operating Systems", "DBMS", "OOPs"],
+    items: ["Data Structures & Algorithms", "Operating Systems", "DBMS", "OOP", "CRDTs"],
   },
   {
-    layer: "AI / ML",
-    depth: "03",
-    items: ["Scikit-learn", "TensorFlow", "PyTorch", "Sentence Transformers", "ChromaDB", "RAG"],
+    layer: "Machine learning & vision",
+    items: ["MediaPipe", "OpenCV", "PyTorch", "TensorFlow", "Keras", "scikit-learn", "NumPy", "pandas", "ONNX"],
   },
   {
-    layer: "Web",
-    depth: "04",
-    items: ["React.js", "Node.js", "Express.js", "PostgreSQL", "MongoDB", "REST APIs", "Redis"],
+    layer: "Search & retrieval",
+    items: ["RAG", "Sentence Transformers", "HNSW", "BM25", "RRF", "ChromaDB", "Groq"],
   },
   {
-    layer: "Tooling",
-    depth: "05",
-    items: ["Git", "GitHub", "Docker", "VS Code", "Jupyter Notebook", "Linux"],
+    layer: "Frontend & real-time",
+    items: ["React", "Next.js", "Web Workers", "Socket.IO", "Yjs", "Tailwind CSS", "Astro", "Three.js"],
+  },
+  {
+    layer: "Backend & APIs",
+    items: ["Node.js", "Express.js", "FastAPI", "Flask", "REST APIs", "Server-Sent Events"],
+  },
+  {
+    layer: "Databases & deployment",
+    items: ["PostgreSQL", "Supabase", "Redis", "MongoDB", "Docker", "Vercel", "Linux"],
+  },
+  {
+    layer: "Tooling & testing",
+    items: ["Git", "GitHub", "GitHub Actions", "Playwright", "Vitest", "pytest", "Jupyter Notebook", "VS Code"],
   },
 ];
 

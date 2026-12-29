@@ -1,5 +1,17 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// https://astro.build/config
-export default defineConfig({});
+export default defineConfig({
+  vite: {
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            // Cache the shared Three.js core separately from its WebGL renderer.
+            groups: [{ name: 'three-core', test: /three\.core\.js$/ }],
+          },
+        },
+      },
+    },
+  },
+});

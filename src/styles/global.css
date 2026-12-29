@@ -30,16 +30,18 @@
 }
 
 html {
-  scroll-behavior: smooth;
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
   background: var(--bg);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+@media (prefers-reduced-motion: no-preference) {
+  html.loaded {
+    scroll-behavior: smooth;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -98,108 +100,6 @@ img, svg, canvas, video {
   background:
     radial-gradient(1000px circle at 86% -8%, rgba(217, 164, 65, 0.075), transparent 62%),
     radial-gradient(900px circle at 6% 106%, rgba(90, 168, 157, 0.065), transparent 62%);
-}
-
-/* -- boot screen -- */
-
-html.booting body {
-  overflow: hidden;
-}
-
-.boot-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: grid;
-  place-items: center;
-  background: var(--bg);
-  transition: opacity 600ms ease;
-}
-
-html:not(.booting) .boot-screen {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.boot-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-}
-
-.boot-cube {
-  position: relative;
-  width: 26px;
-  height: 26px;
-  animation: boot-bob 1.6s ease-in-out infinite alternate;
-}
-
-@keyframes boot-bob {
-  from {
-    transform: translateY(-4px);
-  }
-  to {
-    transform: translateY(5px);
-  }
-}
-
-.boot-cube .f {
-  position: absolute;
-  width: 26px;
-  height: 26px;
-}
-.boot-cube .top {
-  background: var(--gold);
-  transform: rotate(30deg) skewX(-30deg) scaleY(0.864);
-  top: -11.5px;
-}
-.boot-cube .left {
-  background: var(--gold-dim);
-  transform: skewY(-30deg);
-  top: 0.5px;
-}
-.boot-cube .right {
-  background: #4a3a1e;
-  transform: scaleX(-1) skewY(-30deg);
-  top: 0.5px;
-}
-
-.boot-text {
-  font-size: 13px;
-  color: var(--text);
-  letter-spacing: 0.04em;
-}
-
-.boot-bar {
-  width: 170px;
-  height: 2px;
-  background: var(--surface-2);
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.boot-bar span {
-  display: block;
-  width: 40%;
-  height: 100%;
-  background: var(--gold);
-  border-radius: 2px;
-  animation: boot-slide 1.15s ease-in-out infinite;
-}
-
-@keyframes boot-slide {
-  from {
-    transform: translateX(-110%);
-  }
-  to {
-    transform: translateX(300%);
-  }
-}
-
-.boot-sub {
-  font-size: 11px;
-  color: var(--text-faint);
 }
 
 h1,
@@ -261,6 +161,9 @@ a {
 }
 
 @media (max-width: 900px) {
+  html {
+    scroll-padding-top: 57px;
+  }
   .shell {
     display: block;
   }
@@ -323,6 +226,23 @@ a {
   margin-bottom: clamp(24px, 5vw, 40px);
   max-width: 640px;
   line-height: 1.15;
+  overflow-wrap: break-word;
+}
+
+.module-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.tag {
+  font-size: clamp(10.5px, 2.4vw, 11.5px);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  border-radius: 3px;
   overflow-wrap: break-word;
 }
 

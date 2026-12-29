@@ -1,5 +1,5 @@
 ---
-import { education, certifications, profile } from "../data/resume";
+import { education, certifications, leetcodeSolved, profile } from "../data/resume";
 ---
 
 <section id="education" class="section">
@@ -48,7 +48,7 @@ import { education, certifications, profile } from "../data/resume";
       }
       <li>
         <a class="cert-name cert-link" href={profile.links.leetcode} target="_blank" rel="noopener noreferrer">
-          200+ problems solved on LeetCode<span class="cert-arrow"> ↗</span>
+          {leetcodeSolved} problems solved on LeetCode<span class="cert-arrow"> ↗</span>
         </a>
         <span class="cert-issuer"> — sharpening DSA fluency and problem-solving speed.</span>
       </li>

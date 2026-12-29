@@ -1,0 +1,397 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import cairn from "../assets/cairn.png";
+import tracker from "../assets/rehabmirror.png";
+import type { Project } from "../data/resume";
+
+interface Props {
+  project: Project;
+  index: number;
+}
+
+const previews: Partial<Record<string, { src: ImageMetadata; alt: string }>> = {
+  rehabmirror: {
+    src: tracker,
+    alt: "RehabMirror’s squat tracker with a side-view guide marking hip, knee and ankle positions",
+  },
+  "hybrid-search-engine": {
+    src: cairn,
+    alt: "Cairn showing ranked search results for “Space missions to Jupiter”",
+  },
+};
+
+const { project: p, index } = Astro.props;
+const preview = p.demo ? previews[p.id] : undefined;
+---
+
+<article class:list={["module", preview && "module--featured"]} data-reveal>
+  <div class="module-card">
+    <div class="module-body">
+      <div class="module-head">
+        <span class="module-index mono">{String(index + 1).padStart(2, "0")}</span>
+        <div>
+          <h3 class="module-name">
+            <a href={p.href} target="_blank" rel="noopener noreferrer">{p.name}</a>
+            {preview && <span class="module-status mono">{p.status}</span>}
+          </h3>
+          <p class="module-tagline">{p.tagline}</p>
+          {p.demo && !preview && (
+            <a class="module-demo mono" href={p.demo} target="_blank" rel="noopener noreferrer">live demo ↗</a>
+          )}
+        </div>
+      </div>
+
+      <div class="module-details">
+        {p.result && <strong class="result mono">{p.result}</strong>}
+        <ul class="module-bullets">
+          {p.bullets.map((b) => <li>{b}</li>)}
+        </ul>
+        {preview && p.demo && (
+          <div class="actions">
+            <a class="try-demo" href={p.demo} aria-label={`Try live demo of ${p.name}`} target="_blank" rel="noopener noreferrer">Try live demo ↗</a>
+            <a class="source mono" href={p.href} aria-label={`${p.name} on GitHub`} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+        )}
+      </div>
+    </div>
+
+    {preview ? (
+      <a class="preview" href={p.demo} target="_blank" rel="noopener noreferrer">
+        <Image src={preview.src} alt={preview.alt}
+          widths={[540, 800, 1100]} sizes="(max-width: 720px) 90vw, 520px" format="webp" quality={90} loading="lazy" />
+      </a>
+    ) : (
+      <div class="glyph-col">
+        <span class="module-status mono">{p.status}</span>
+        <div class="glyph-mount" data-glyph={p.id} aria-hidden="true"></div>
+      </div>
+    )}
+  </div>
+
+  <div class="module-stack">
+    {p.stack.map((s) => <span class="tag mono">{s}</span>)}
+  </div>
+</article>
+
+<style>
+  .module {
+    min-width: 0;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+
+  @media (max-width: 640px) {
+    .module {
+      padding: 20px 16px;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .module {
+      padding: 16px 12px;
+    }
+  }
+
+  .module-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(116px, 28%, 156px);
+    gap: 22px;
+    align-items: center;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transform-style: preserve-3d;
+    transition: transform 140ms ease-out;
+  }
+
+  @media (pointer: coarse) {
+    .module-card {
+      transform: none !important;
+    }
+  }
+
+  .module-card::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: radial-gradient(
+      380px circle at var(--gx, 50%) var(--gy, 50%),
+      rgba(217, 164, 65, 0.08),
+      transparent 46%
+    );
+    opacity: 0;
+    transition: opacity 220ms ease;
+    pointer-events: none;
+  }
+
+  .module:hover {
+    border-color: var(--border);
+    box-shadow: 0 24px 48px -30px rgba(0, 0, 0, 0.65);
+  }
+
+  .module:hover .module-card::after {
+    opacity: 1;
+  }
+
+  .glyph-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .glyph-mount {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    transform: translateZ(0);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, black 52%, transparent 76%);
+    mask-image: radial-gradient(circle at 50% 50%, black 52%, transparent 76%);
+  }
+
+  .glyph-mount :global(canvas) {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .module-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .module-index {
+    font-size: 13px;
+    color: var(--gold-dim);
+    padding-top: 4px;
+  }
+
+  .module-name {
+    font-size: clamp(18px, 4.2vw, 20px);
+    overflow-wrap: break-word;
+  }
+
+  .module-name a {
+    transition: color 150ms ease;
+  }
+  .module-name a:hover {
+    color: var(--gold);
+  }
+
+  .module-tagline {
+    color: var(--text-dim);
+    font-size: clamp(12.5px, 2.8vw, 14px);
+    margin-top: 4px;
+    overflow-wrap: break-word;
+  }
+
+  .module-demo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: 12px;
+    color: var(--teal);
+    transition: color 150ms ease;
+  }
+
+  .module-demo:hover {
+    color: var(--gold);
+  }
+
+  .module-status {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--teal);
+    background: var(--teal-dim);
+    padding: 4px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .module-bullets {
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .module-bullets li {
+    position: relative;
+    padding-left: 18px;
+    color: var(--text-dim);
+    font-size: clamp(13px, 2.9vw, 14.5px);
+    line-height: 1.65;
+    overflow-wrap: break-word;
+  }
+
+  .module-bullets li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 6px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 1px;
+    transform: rotate(45deg);
+  }
+
+  @container (max-width: 500px) {
+    .module-card {
+      grid-template-columns: minmax(0, 1fr) clamp(76px, 23%, 108px);
+      gap: 14px 10px;
+    }
+    .module-body {
+      display: contents;
+    }
+    .module-head {
+      gap: 10px;
+      margin-bottom: 0;
+      align-self: start;
+    }
+    .glyph-col {
+      grid-area: 1 / 2;
+      gap: 4px;
+    }
+    .module-details {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @container (min-width: 270px) and (max-width: 300px) {
+    .module:not(.module--featured) .module-head {
+      min-height: 118px;
+    }
+  }
+
+  @container (max-width: 270px) {
+    .module-head {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+    .module-name {
+      font-size: 18px;
+    }
+  }
+
+  .result {
+    display: block;
+    text-wrap: balance;
+    margin-bottom: 14px;
+    font-size: clamp(12px, 1.3vw, 13px);
+    font-weight: 500;
+    color: var(--gold);
+  }
+
+  .module--featured {
+    grid-column: 1 / -1;
+    border-color: var(--gold-dim);
+  }
+
+  .module--featured .module-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    gap: 18px 28px;
+    transform: none;
+  }
+
+  .module--featured .module-body {
+    display: contents;
+  }
+
+  .module--featured .module-head {
+    align-self: end;
+    margin-bottom: 0;
+  }
+
+  .module--featured .module-name {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 24px;
+  }
+
+  .module--featured .module-details {
+    grid-column: 1;
+    align-self: start;
+  }
+
+  .preview {
+    grid-area: 1 / 2 / 3;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .preview img {
+    width: 100%;
+    display: block;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .try-demo {
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    background: var(--gold);
+    color: #17130a;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .try-demo:hover {
+    background: #edb955;
+  }
+
+  .source {
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+  .source:hover {
+    color: var(--gold);
+  }
+
+  @container (max-width: 740px) {
+    .module--featured .module-card {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+    .preview {
+      grid-area: 2 / 1;
+    }
+    .module--featured .module-details {
+      display: flex;
+      flex-direction: column;
+    }
+    .actions {
+      order: -1;
+      margin: 0 0 16px;
+    }
+  }
+</style>

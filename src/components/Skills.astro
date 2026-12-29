@@ -1,28 +1,13 @@
 ---
 import { skillStrata } from "../data/resume";
 
-type LayerNode = {
-  id: string;
-  depth: string;
-  layer: string;
-  items: string[];
-  x: number;
-  y: number;
-};
-
-const LAYERS: LayerNode[] = [
-  { id: "lang", depth: "01", layer: "Languages", items: skillStrata[0].items, x: 20, y: 16 },
-  { id: "found", depth: "02", layer: "Foundations", items: skillStrata[1].items, x: 13, y: 58 },
-  { id: "aiml", depth: "03", layer: "AI / ML", items: skillStrata[2].items, x: 79, y: 18 },
-  { id: "web", depth: "04", layer: "Web", items: skillStrata[3].items, x: 82, y: 62 },
-  { id: "tool", depth: "05", layer: "Tooling", items: skillStrata[4].items, x: 44, y: 87 },
-];
-
-const HUB = { x: 49, y: 45 };
-
-const edgePath = (n: LayerNode) => {
-  const dy = (n.y - HUB.y) * 0.45;
-  return `M ${HUB.x} ${HUB.y} C ${HUB.x} ${HUB.y + dy}, ${n.x} ${n.y - dy}, ${n.x} ${n.y}`;
+// Connect each pair of cards to the hub at the midpoint of its grid row.
+const edgePath = (index: number) => {
+  const x = index % 2 === 0 ? 38 : 62;
+  const midX = (50 + x) / 2;
+  const rows = Math.ceil(skillStrata.length / 2);
+  const y = ((Math.floor(index / 2) + 0.5) / rows) * 100;
+  return `M 50 50 C ${midX} 50, ${midX} ${y}, ${x} ${y}`;
 };
 ---
 
@@ -33,11 +18,11 @@ const edgePath = (n: LayerNode) => {
   <div class="graph-wrap" data-reveal style="--reveal-delay: 140ms;">
     <svg class="graph-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       {
-        LAYERS.map((l) => (
+        skillStrata.map((_, i) => (
           <path
             class="edge"
-            data-layer={l.id}
-            d={edgePath(l)}
+            data-layer={i}
+            d={edgePath(i)}
             vector-effect="non-scaling-stroke"
           />
         ))
@@ -52,14 +37,14 @@ const edgePath = (n: LayerNode) => {
     </div>
 
     {
-      LAYERS.map((l) => (
-        <article class="layer-card" data-layer={l.id} style={`left:${l.x}%; top:${l.y}%;`}>
+      skillStrata.map((layer, i) => (
+        <article class="layer-card" data-layer={i}>
           <header class="layer-head">
-            <span class="depth mono">{l.depth}</span>
-            <h3 class="layer-name">{l.layer}</h3>
+            <span class="depth mono">{String(i + 1).padStart(2, "0")}</span>
+            <h3 class="layer-name">{layer.layer}</h3>
           </header>
           <ul class="layer-items">
-            {l.items.map((item) => (
+            {layer.items.map((item) => (
               <li class="item mono">{item}</li>
             ))}
           </ul>
@@ -67,44 +52,32 @@ const edgePath = (n: LayerNode) => {
       ))
     }
   </div>
-
-  <div class="layer-fallback">
-    {
-      LAYERS.map((l) => (
-        <div class="fallback-card" data-reveal>
-          <header class="layer-head">
-            <span class="depth mono">{l.depth}</span>
-            <h3 class="layer-name">{l.layer}</h3>
-          </header>
-          <ul class="layer-items">
-            {l.items.map((item) => (
-              <li class="item mono">{item}</li>
-            ))}
-          </ul>
-        </div>
-      ))
-    }
-  </div>
 </section>
 
 <style>
+  #stack {
+    container-type: inline-size;
+  }
+
   .graph-wrap {
     position: relative;
-    min-height: 640px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 20px 24%;
+    align-items: center;
   }
 
-  .layer-fallback {
-    display: none;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  @media (max-width: 900px) {
+  @container (max-width: 740px) {
     .graph-wrap {
-      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      grid-auto-rows: auto;
+      gap: 12px;
+      align-items: stretch;
     }
-    .layer-fallback {
-      display: flex;
+    .graph-wrap .graph-svg,
+    .graph-wrap .hub {
+      display: none;
     }
   }
 
@@ -137,8 +110,8 @@ const edgePath = (n: LayerNode) => {
 
   .hub {
     position: absolute;
-    left: 49%;
-    top: 45%;
+    left: 50%;
+    top: 50%;
     transform: translate(-50%, -50%);
     display: flex;
     flex-direction: column;
@@ -187,9 +160,7 @@ const edgePath = (n: LayerNode) => {
   }
 
   .layer-card {
-    position: absolute;
-    transform: translate(-50%, -50%);
-    max-width: 240px;
+    min-width: 0;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -235,6 +206,7 @@ const edgePath = (n: LayerNode) => {
   }
 
   .item {
+    overflow-wrap: anywhere;
     font-size: 11.5px;
     color: var(--text-dim);
     border: 1px solid var(--border);
@@ -247,21 +219,8 @@ const edgePath = (n: LayerNode) => {
     color: var(--text);
   }
 
-  .fallback-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px 16px;
-  }
-
-  @media (max-width: 900px) {
-    .graph-wrap + * {
-      margin-top: 0;
-    }
-  }
-
   @media (max-width: 380px) {
-    .fallback-card { padding: 12px 12px; }
+    .layer-card { padding: 12px; }
     .layer-head { gap: 6px; margin-bottom: 8px; }
     .item { font-size: 10.5px; padding: 3px 6px; }
   }

@@ -1,5 +1,5 @@
 ---
-import { profile, education, projects } from "../data/resume";
+import { profile, education, openSource, projects } from "../data/resume";
 
 const year = new Date().getFullYear();
 ---
@@ -213,7 +213,7 @@ const year = new Date().getFullYear();
   }
 </style>
 
-<script define:vars={{ profile, education, projects }}>
+<script define:vars={{ profile, education, openSource, projects }}>
   const terminal = document.getElementById("terminal");
   const body = document.getElementById("terminal-body");
   const output = document.getElementById("terminal-output");
@@ -256,6 +256,7 @@ const year = new Date().getFullYear();
           <div class="term-help-grid">
             <span class="term-help-cmd">help</span><span>show this help</span>
             <span class="term-help-cmd">about</span><span>who I am — bio & focus</span>
+            <span class="term-help-cmd">open-source</span><span>view open-source work</span>
             <span class="term-help-cmd">education</span><span>list education history</span>
             <span class="term-help-cmd">projects</span><span>list projects with links</span>
             <span class="term-help-cmd">contact</span><span>email, phone & social links</span>
@@ -290,12 +291,22 @@ const year = new Date().getFullYear();
           .join("");
         printOut(html);
       },
+      "open-source": () => {
+        printOut(`
+          <div class="term-proj">
+            <div>${link(openSource.href, openSource.name + " PR #" + openSource.pr + " ↗")} [${escapeHtml(openSource.status)}]</div>
+            <div>${escapeHtml(openSource.title)}</div>
+            <div class="stack">${openSource.stack.map(escapeHtml).join(" · ")}</div>
+          </div>
+        `);
+      },
       projects: () => {
         const html = projects
           .map(
             (p) => `
               <div class="term-proj">
                 <div><span class="gold">${escapeHtml(p.name)}</span> <span class="muted">— ${escapeHtml(p.tagline)}</span> <span class="teal" style="font-size:11px">[${escapeHtml(p.status)}]</span></div>
+                ${p.result ? `<div class="gold">${escapeHtml(p.result)}</div>` : ""}
                 <div class="stack">${p.stack.map((s) => escapeHtml(s)).join(" · ")}</div>
                 <ul style="margin:6px 0 0 16px; padding:0; color:var(--text-dim)">
                   ${p.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}
@@ -329,6 +340,9 @@ const year = new Date().getFullYear();
     };
 
     const aliases = {
+      oss: "open-source",
+      opensource: "open-source",
+      "open source": "open-source",
       edu: "education",
       "edu.": "education",
       proj: "projects",

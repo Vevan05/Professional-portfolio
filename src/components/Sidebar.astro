@@ -3,6 +3,7 @@ import { profile } from "../data/resume";
 
 const items = [
   { href: "#about", file: "about.tsx" },
+  { href: "#open-source", file: "open-source/" },
   { href: "#projects", file: "projects/" },
   { href: "#stack", file: "stack.json" },
   { href: "#education", file: "education.md" },
@@ -17,7 +18,7 @@ const items = [
     </span>
     <span class="mark-text mono">{profile.initials}</span>
   </a>
-  <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="sidebar-nav">
+  <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar-nav">
     <span></span><span></span><span></span>
   </button>
 </header>
@@ -305,7 +306,7 @@ const items = [
       transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    html.sb-closed .sidebar {
+    :global(html.sb-closed) .sidebar {
       transform: translateX(-102%);
     }
 
@@ -504,6 +505,18 @@ const items = [
     display: none;
   }
 
+  @media (min-width: 901px) and (max-height: 810px) {
+    .tree-item, .link-item {
+      padding-block: 5px;
+    }
+    .sidebar {
+      overflow-y: auto;
+    }
+    .sb-toggle {
+      right: 12px;
+    }
+  }
+
   @media (max-width: 900px) {
     .topbar {
       display: flex;
@@ -548,8 +561,9 @@ const items = [
     }
 
     .sidebar {
+      visibility: hidden;
       transform: translateX(-100%);
-      transition: transform 260ms cubic-bezier(0.4,0,0.2,1);
+      transition: transform 260ms cubic-bezier(0.4,0,0.2,1), visibility 0s 260ms;
       width: min(82vw, 320px);
       max-width: 320px;
       overflow-y: auto;
@@ -559,6 +573,8 @@ const items = [
       z-index: 40;
     }
     .sidebar.open {
+      visibility: visible;
+      transition-delay: 0s;
       transform: translateX(0);
       box-shadow: 16px 0 48px rgba(0,0,0,0.5);
     }
@@ -605,7 +621,7 @@ const items = [
   const toggle = document.getElementById("menu-toggle");
   const nav = document.getElementById("sidebar-nav");
   const backdrop = document.getElementById("sidebar-backdrop");
-  const setMobileOpen = (shouldOpen) => {
+  const setMobileOpen = (shouldOpen: boolean) => {
     if (!nav) return;
     nav.classList.toggle("open", shouldOpen);
     if (backdrop) {
@@ -613,7 +629,6 @@ const items = [
       backdrop.setAttribute("aria-hidden", String(!shouldOpen));
     }
     if (toggle) toggle.setAttribute("aria-expanded", String(!!shouldOpen));
-    // lock scroll only on html to avoid black bar from scrollbar gutter
     document.documentElement.style.overflow = shouldOpen ? "hidden" : "";
     document.body.style.overflow = shouldOpen ? "hidden" : "";
   };
@@ -657,7 +672,13 @@ const items = [
   sbToggle?.addEventListener("click", () => setSidebar(!isClosed()));
   sbReopen?.addEventListener("click", () => setSidebar(false));
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !isClosed() && window.innerWidth > 900) setSidebar(true);
+    if (e.key !== "Escape") return;
+    if (nav?.classList.contains("open")) {
+      setMobileOpen(false);
+      toggle?.focus();
+    } else if (!isClosed() && window.innerWidth > 900) {
+      setSidebar(true);
+    }
   });
   syncSbAria();
 
